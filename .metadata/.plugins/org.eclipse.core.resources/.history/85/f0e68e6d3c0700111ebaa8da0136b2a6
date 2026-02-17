@@ -1,0 +1,6 @@
+package com.auth.dto;
+
+public class VerifyRequestDTO {
+
+	private long otp;
+}

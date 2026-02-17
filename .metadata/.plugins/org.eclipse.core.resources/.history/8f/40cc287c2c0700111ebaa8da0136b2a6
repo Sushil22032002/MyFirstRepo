@@ -1,0 +1,29 @@
+package com.auth.util;
+
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.Claims;
+import java.util.Date;
+
+public class JwtUtil {
+
+    private final String secretKey = "your-secret-key"; // Use a strong secret key in production
+
+    public String generateToken(String username) {
+        Date expirationDate = new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10); // 10 hours expiration time
+
+        return Jwts.builder()
+                .setSubject(username)
+                .setIssuedAt(new Date())
+                .setExpiration(expirationDate)
+                .signWith(SignatureAlgorithm.HS256, secretKey)
+                .compact();
+    }
+
+    public Claims validateToken(String token) {
+        return Jwts.parser()
+                .setSigningKey(secretKey)
+                .parseClaimsJws(token)
+                .getBody();
+    }
+}

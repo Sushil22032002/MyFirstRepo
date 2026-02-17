@@ -1,0 +1,51 @@
+package com.auth.controller;
+
+import com.auth.dto.RegistrationRequestDTO;
+import com.auth.dto.LoginRequestDTO;
+import com.auth.dto.UserResponseDTO;
+import com.auth.service.AuthService;
+import com.auth.util.JwtUtil; // Import the JwtUtil class for token generation
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    @Autowired
+    private AuthService authService;
+
+    @Autowired
+    private JwtUtil jwtUtil; // Autowire the JwtUtil class to generate JWT tokens
+
+    // Registration endpoint
+    @PostMapping("/register")
+    public UserResponseDTO register(@Valid @RequestBody RegistrationRequestDTO request) {
+        return authService.registerUser(request);
+    }
+
+    // Login endpoint (OTP generation)
+    @PostMapping("/login")
+    public String login(@RequestBody LoginRequestDTO request) {
+        // Generate OTP
+        String otp = authService.generateOTP(request.getEmailOrMobile());
+        return otp; // Return OTP to the user
+    }
+
+    // OTP verification endpoint
+    @PostMapping("/verify")
+    public String verifyOTP(@RequestBody LoginRequestDTO request) {
+        // Verify OTP
+        boolean isVerified = authService.verifyOTP(request.getEmailOrMobile(), request.getOtp());
+
+        if (isVerified) {
+            // Generate JWT token after OTP verification
+            String token = jwtUtil.generateToken(request.getEmailOrMobile());
+            return "Bearer " + token; // Return JWT token with 'Bearer ' prefix
+        } else {
+            return "OTP verification failed"; // In case OTP verification fails
+        }
+    }
+}
